@@ -251,12 +251,62 @@ if st.button("🚀 Run Analysis", type="primary") and files_to_process and jd_te
                     "Recommendation": final['evaluation'].recommendation,
                     "Skills": ", ".join(final['evaluation'].matching_skills),
                     "Missing": ", ".join(final['evaluation'].missing_critical_skills),
-                    "Reasoning": final['evaluation'].match_reasoning
+                    "Reasoning": final['evaluation'].match_reasoning,
+                    "Years_of_Experience": final['structured_data'].years_of_experience
                 })
         bar.progress((i+1)/len(files_to_process))
         
     if results:
         df = pd.DataFrame(results).sort_values(by="Score", ascending=False)
-        st.dataframe(df, use_container_width=True, hide_index=True)
-        csv = df.to_csv(index=False).encode('utf-8')
-        st.download_button("📥 Download CSV", data=csv, file_name="report.csv", mime="text/csv")
+        
+        # --- Create Tabs for Data vs Charts ---
+        tab1, tab2 = st.tabs(["📋 Detailed List", "📊 Visual Insights"])
+        
+        # TAB 1: The Table & Download
+        with tab1:
+            st.dataframe(
+                df.style.map(lambda x: 'background-color: #d4edda' if x == 'Shortlist' else ('background-color: #f8d7da' if x == 'Reject' else ''), subset=['Recommendation']),
+                use_container_width=True, 
+                hide_index=True
+            )
+            csv = df.to_csv(index=False).encode('utf-8')
+            st.download_button("📥 Download CSV", data=csv, file_name="report.csv", mime="text/csv")
+
+        # TAB 2: The Graphs (Visual Dashboard)
+        with tab2:
+            st.subheader("Talent Pool Analytics")
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                # 1. Score Distribution (Histogram)
+                fig_hist = px.histogram(
+                    df, 
+                    x="Score", 
+                    nbins=10, 
+                    title="Score Distribution", 
+                    color="Recommendation",
+                    color_discrete_map={'Shortlist':'#2ecc71', 'Maybe':'#f1c40f', 'Reject':'#e74c3c'}
+                )
+                st.plotly_chart(fig_hist, use_container_width=True)
+                
+            with col2:
+                # 2. Recommendation Split (Pie Chart)
+                fig_pie = px.pie(
+                    df, 
+                    names='Recommendation', 
+                    title="Recommendation Breakdown",
+                    color='Recommendation',
+                    color_discrete_map={'Shortlist':'#2ecc71', 'Maybe':'#f1c40f', 'Reject':'#e74c3c'}
+                )
+                st.plotly_chart(fig_pie, use_container_width=True)
+
+            # 3. Experience vs Score (Scatter Plot)
+            fig_scatter = px.scatter(
+                df, 
+                x="Years_of_Experience", 
+                y="Score", 
+                color="Recommendation",
+                hover_data=["Name"],
+                title="Experience vs. Score Correlation"
+            )
+            st.plotly_chart(fig_scatter, use_container_width=True)

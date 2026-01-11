@@ -1,8 +1,3 @@
-Here is the updated `README.md` with the **Author Name** and a **Live Demo Link** section.
-
-Copy and paste this into your repository.
-
-```markdown
 # 🕵️‍♀️ AgenticHR: AI-Powered Resume Shortlister
 
 **AgenticHR** is an intelligent recruitment assistant that uses **Agentic AI workflows** to automate the resume screening process.
@@ -131,6 +126,3 @@ The **Visual Insights** tab provides key metrics:
 
 **Anushka Pathak** *(www.linkedin.com/in/anushka-pathak-ap)*
 
-```
-
-```
